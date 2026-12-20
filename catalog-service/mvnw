@@ -1,0 +1,52 @@
+#!/bin/sh
+# ----------------------------------------------------------------------------
+# Apache Maven Wrapper (v3.3.4)
+# ----------------------------------------------------------------------------
+
+PRG="$0"
+while [ -h "$PRG" ] ; do
+    ls=$(ls -ld "$PRG")
+    link=$(expr "$ls" : '.*-> \(.*\)$')
+    if expr "$link" : '/.*' > /dev/null; then
+        PRG="$link"
+    else
+        PRG=$(dirname -- "$PRG")/"$link"
+    fi
+done
+PRGDIR=$(dirname -- "$PRG")
+
+# find java
+JAVA_EXE="${JAVA_HOME:+$JAVA_HOME/bin/java}"
+if [ -z "$JAVA_EXE" ]; then
+    JAVA_EXE="java"
+fi
+
+if [ -z "$MVN_REPO" ]; then
+    MVN_REPO="$HOME/.m2/repository"
+fi
+
+# download Maven if missing
+MAVEN_VERSION=3.10.2
+DIST="apache-maven-${MAVEN_VERSION}"
+WRAPPER_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/${DIST}-bin.zip"
+WRAPPER_DIR="$HOME/.m2/wrapper/dists/${DIST}/bin"
+WRAPPER_PATH="${WRAPPER_DIR}/${DIST}/bin/mvn"
+
+if [ ! -x "$WRAPPER_PATH" ]; then
+    mkdir -p "$WRAPPER_DIR"
+    if command -v unzip >/dev/null 2>&1; then
+        echo "Downloading Apache Maven ${MAVEN_VERSION}..."
+        curl -fsSL -o /dev/stderr "$WRAPPER_URL" -o "/tmp/maven.zip" || {
+            echo "ERROR: could not download Maven" >&2
+            exit 1
+        }
+        unzip -q -o /tmp/maven.zip -d "$WRAPPER_DIR"
+        chmod +x "$WRAPPER_DIR/${DIST}/bin/mvn"
+        rm -f /tmp/maven.zip
+    else
+        echo "ERROR: unzip not found" >&2
+        exit 1
+    fi
+fi
+
+"$WRAPPER_PATH" "$@"
