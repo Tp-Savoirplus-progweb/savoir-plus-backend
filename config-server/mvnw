@@ -36,7 +36,7 @@ if [ ! -x "$WRAPPER_PATH" ]; then
     mkdir -p "$WRAPPER_DIR"
     if command -v unzip >/dev/null 2>&1; then
         echo "Downloading Apache Maven ${MAVEN_VERSION}..."
-        curl -fsSL -o /dev/stderr "$WRAPPER_URL" -o "/tmp/maven.zip" || {
+        curl -fsSL -o /tmp/maven.zip "$WRAPPER_URL" || {
             echo "ERROR: could not download Maven" >&2
             exit 1
         }
