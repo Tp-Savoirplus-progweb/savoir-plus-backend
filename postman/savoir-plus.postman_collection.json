@@ -1,0 +1,444 @@
+{
+  "info": {
+    "name": "Savoir+ API — Contrat Backend (M3)",
+    "description": "Collection Postman officielle de test pour la passerelle Savoir+ (http://localhost:8080). Couvre : Health, Auth, Catalog (dont Recherche plein texte), Learning et Billing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Passerelle (Gateway)",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth Service",
+      "item": [
+        {
+          "name": "Register (élève)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 201 ou 409 (déjà existant)', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test Eleve Postman\",\n  \"email\": \"postman.eleve@savoirplus.test\",\n  \"password\": \"Eleve2026!\",\n  \"classId\": 2,\n  \"langue\": \"fr\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login (élève — sauvegarde JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const jwt = body.token || body.accessToken || body.jwt;",
+                  "pm.test('Jeton JWT présent', () => pm.expect(jwt).to.be.a('string').and.not.empty);",
+                  "if (jwt) pm.environment.set('token', jwt);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{eleveEmail}}\",\n  \"password\": \"{{elevePassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Profil courant (GET /me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Réponse JSON', () => pm.response.to.be.json);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "refresh"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Catalog Service",
+      "item": [
+        {
+          "name": "Liste des pays",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Réponse JSON', () => pm.response.to.be.json);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/countries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "countries"]
+            }
+          }
+        },
+        {
+          "name": "Liste des systèmes éducatifs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/systems",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "systems"]
+            }
+          }
+        },
+        {
+          "name": "Liste des années / classes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/years",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "years"]
+            }
+          }
+        },
+        {
+          "name": "Liste des matières",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/subjects",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "subjects"]
+            }
+          }
+        },
+        {
+          "name": "Recherche plein texte (mot-clé: triangle)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Contient items et totalElements', () => {",
+                  "  pm.expect(body).to.have.property('items');",
+                  "  pm.expect(body).to.have.property('totalElements');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/lessons/search?q=triangle&page=0&size=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "lessons", "search"],
+              "query": [
+                { "key": "q", "value": "triangle" },
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Recherche filtrée (matière + chapitre)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Tous les résultats respectent le filtre matière', () => {",
+                  "  const subjectId = Number(pm.environment.get('subjectId'));",
+                  "  body.items.forEach(item => pm.expect(item.subjectId).to.eql(subjectId));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/catalog/lessons/search?subjectId={{subjectId}}&chapterId={{chapterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "catalog", "lessons", "search"],
+              "query": [
+                { "key": "subjectId", "value": "{{subjectId}}" },
+                { "key": "chapterId", "value": "{{chapterId}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Learning Service",
+      "item": [
+        {
+          "name": "Liste des parcours",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/parcours",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "parcours"]
+            }
+          }
+        },
+        {
+          "name": "Détail d'un parcours",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/parcours/{{parcoursId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "parcours", "{{parcoursId}}"]
+            }
+          }
+        },
+        {
+          "name": "Leçons d'un parcours",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/parcours/{{parcoursId}}/lecons",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "parcours", "{{parcoursId}}", "lecons"]
+            }
+          }
+        },
+        {
+          "name": "Détail d'une leçon",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/learning/lecons/{{lessonId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "learning", "lecons", "{{lessonId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Billing Service",
+      "item": [
+        {
+          "name": "Liste des abonnements",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/subscriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "billing", "subscriptions"]
+            }
+          }
+        },
+        {
+          "name": "Créer un abonnement (simulé)",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200 ou 201', () => pm.expect([200, 201]).to.include(pm.response.code));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planCode\": \"mensuel\",\n  \"provider\": \"MTN MoMo\",\n  \"phoneMasked\": \"6XX XX 12 34\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/subscriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "billing", "subscriptions"]
+            }
+          }
+        },
+        {
+          "name": "Détail d'un abonnement",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/subscriptions/{{subscriptionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "billing", "subscriptions", "{{subscriptionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Liste des factures",
+          "event": [
+            { "listen": "test", "script": { "exec": ["pm.test('Statut HTTP 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/billing/invoices",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "billing", "invoices"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
