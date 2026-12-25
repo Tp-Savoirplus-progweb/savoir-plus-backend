@@ -1,0 +1,63 @@
+package cm.savoirplus.catalog.entity;
+
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "country", schema = "catalogue")
+public class Country {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @Column(name = "code", nullable = false, unique = true, length = 2, columnDefinition = "char(2)")
+    private String code;
+
+    @Column(name = "name", nullable = false, length = 80)
+    private String name;
+
+    @Column(name = "name_en", length = 80)
+    private String nameEn;
+
+    @OneToMany(mappedBy = "country", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<EducationalSystem> systems = new ArrayList<>();
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getNameEn() {
+        return nameEn;
+    }
+
+    public void setNameEn(String nameEn) {
+        this.nameEn = nameEn;
+    }
+
+    public List<EducationalSystem> getSystems() {
+        return systems;
+    }
+}
+
