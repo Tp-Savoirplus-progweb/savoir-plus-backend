@@ -3,6 +3,8 @@ package cm.savoirplus.catalog.entity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "country", schema = "catalogue")
@@ -12,6 +14,7 @@ public class Country {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "code", nullable = false, unique = true, length = 2, columnDefinition = "char(2)")
     private String code;
 
