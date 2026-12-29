@@ -1,6 +1,8 @@
 package cm.savoirplus.catalog.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "subject", schema = "catalogue")
@@ -16,6 +18,7 @@ public class Subject {
     @Column(name = "name_en", length = 80)
     private String nameEn;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "color_hex", nullable = false, length = 7, columnDefinition = "char(7)")
     private String colorHex = "#FF4D2E";
 
