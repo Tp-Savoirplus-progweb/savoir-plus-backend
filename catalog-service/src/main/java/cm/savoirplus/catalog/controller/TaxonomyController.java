@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/catalogue")
+@RequestMapping("/api/catalog")
 public class TaxonomyController {
 
     private final TaxonomyService taxonomyService;
@@ -19,23 +19,23 @@ public class TaxonomyController {
 
     // --- Pays ---
 
-    @GetMapping("/pays")
+    @GetMapping("/countries")
     public List<CountryResponse> listCountries() {
         return taxonomyService.listCountries();
     }
 
-    @PostMapping("/pays")
+    @PostMapping("/countries")
     @ResponseStatus(HttpStatus.CREATED)
     public CountryResponse createCountry(@Valid @RequestBody CountryRequest req) {
         return taxonomyService.createCountry(req);
     }
 
-    @PutMapping("/pays/{id}")
+    @PutMapping("/countries/{id}")
     public CountryResponse updateCountry(@PathVariable Integer id, @Valid @RequestBody CountryRequest req) {
         return taxonomyService.updateCountry(id, req);
     }
 
-    @DeleteMapping("/pays/{id}")
+    @DeleteMapping("/countries/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCountry(@PathVariable Integer id) {
         taxonomyService.deleteCountry(id);
@@ -43,23 +43,23 @@ public class TaxonomyController {
 
     // --- Systèmes éducatifs ---
 
-    @GetMapping("/systemes")
-    public List<SystemResponse> listSystems(@RequestParam(required = false) Integer paysId) {
-        return taxonomyService.listSystems(paysId);
+    @GetMapping("/systems")
+    public List<SystemResponse> listSystems(@RequestParam(required = false) Integer countryId) {
+        return taxonomyService.listSystems(countryId);
     }
 
-    @PostMapping("/systemes")
+    @PostMapping("/systems")
     @ResponseStatus(HttpStatus.CREATED)
     public SystemResponse createSystem(@Valid @RequestBody SystemRequest req) {
         return taxonomyService.createSystem(req);
     }
 
-    @PutMapping("/systemes/{id}")
+    @PutMapping("/systems/{id}")
     public SystemResponse updateSystem(@PathVariable Integer id, @Valid @RequestBody SystemRequest req) {
         return taxonomyService.updateSystem(id, req);
     }
 
-    @DeleteMapping("/systemes/{id}")
+    @DeleteMapping("/systems/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSystem(@PathVariable Integer id) {
         taxonomyService.deleteSystem(id);
@@ -68,8 +68,8 @@ public class TaxonomyController {
     // --- Cycles ---
 
     @GetMapping("/cycles")
-    public List<CycleResponse> listCycles(@RequestParam(required = false) Integer systemeId) {
-        return taxonomyService.listCycles(systemeId);
+    public List<CycleResponse> listCycles(@RequestParam(required = false) Integer systemId) {
+        return taxonomyService.listCycles(systemId);
     }
 
     @PostMapping("/cycles")
@@ -115,66 +115,66 @@ public class TaxonomyController {
 
     // --- Matières ---
 
-    @GetMapping("/matieres")
-    public List<SubjectResponse> listSubjects(@RequestParam(required = false) Integer classeId) {
-        return taxonomyService.listSubjects(classeId);
+    @GetMapping("/subjects")
+    public List<SubjectResponse> listSubjects(@RequestParam(required = false) Integer classId) {
+        return taxonomyService.listSubjects(classId);
     }
 
-    @PostMapping("/matieres")
+    @PostMapping("/subjects")
     @ResponseStatus(HttpStatus.CREATED)
     public SubjectResponse createSubject(@Valid @RequestBody SubjectRequest req) {
         return taxonomyService.createSubject(req);
     }
 
-    @PutMapping("/matieres/{id}")
+    @PutMapping("/subjects/{id}")
     public SubjectResponse updateSubject(@PathVariable Integer id, @Valid @RequestBody SubjectRequest req) {
         return taxonomyService.updateSubject(id, req);
     }
 
-    @DeleteMapping("/matieres/{id}")
+    @DeleteMapping("/subjects/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSubject(@PathVariable Integer id) {
         taxonomyService.deleteSubject(id);
     }
 
-    @PostMapping("/classes/{classeId}/matieres/{matiereId}")
+    @PostMapping("/classes/{classId}/subjects/{subjectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void linkSubjectToClass(@PathVariable Integer classeId, @PathVariable Integer matiereId) {
-        taxonomyService.linkSubjectToClass(classeId, matiereId);
+    public void linkSubjectToClass(@PathVariable Integer classId, @PathVariable Integer subjectId) {
+        taxonomyService.linkSubjectToClass(classId, subjectId);
     }
 
-    @DeleteMapping("/classes/{classeId}/matieres/{matiereId}")
+    @DeleteMapping("/classes/{classId}/subjects/{subjectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void unlinkSubjectFromClass(@PathVariable Integer classeId, @PathVariable Integer matiereId) {
-        taxonomyService.unlinkSubjectFromClass(classeId, matiereId);
+    public void unlinkSubjectFromClass(@PathVariable Integer classId, @PathVariable Integer subjectId) {
+        taxonomyService.unlinkSubjectFromClass(classId, subjectId);
     }
 
     // --- Chapitres ---
 
-    @GetMapping("/chapitres")
+    @GetMapping("/chapters")
     public List<ChapterResponse> listChapters(
-            @RequestParam(required = false) Integer classeId,
-            @RequestParam(required = false) Integer matiereId) {
-        return taxonomyService.listChapters(classeId, matiereId);
+            @RequestParam(required = false) Integer classId,
+            @RequestParam(required = false) Integer subjectId) {
+        return taxonomyService.listChapters(classId, subjectId);
     }
 
-    @GetMapping("/chapitres/{id}")
+    @GetMapping("/chapters/{id}")
     public ChapterResponse getChapter(@PathVariable Integer id) {
         return taxonomyService.getChapter(id);
     }
 
-    @PostMapping("/chapitres")
+    @PostMapping("/chapters")
     @ResponseStatus(HttpStatus.CREATED)
     public ChapterResponse createChapter(@Valid @RequestBody ChapterRequest req) {
         return taxonomyService.createChapter(req);
     }
 
-    @PutMapping("/chapitres/{id}")
+    @PutMapping("/chapters/{id}")
     public ChapterResponse updateChapter(@PathVariable Integer id, @Valid @RequestBody ChapterRequest req) {
         return taxonomyService.updateChapter(id, req);
     }
 
-    @DeleteMapping("/chapitres/{id}")
+    @DeleteMapping("/chapters/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteChapter(@PathVariable Integer id) {
         taxonomyService.deleteChapter(id);
