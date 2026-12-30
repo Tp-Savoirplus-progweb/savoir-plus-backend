@@ -50,3 +50,11 @@ Réponse d'un commentaire : `{ "id": 1, "lessonId": 1, "userId": 10, "body": "..
 | DELETE | `/learning/lessons/{lessonId}/watch-later` | `/api/learning/lessons/{lessonId}/watch-later` | Protégé | Retire de la liste (idempotent) → `204` |
 
 - `401` sans `X-User-Id`, `400` si `lessonId` ou `X-User-Id` est invalide.
+
+## Lancer et tester
+
+```bash
+cd learning-service
+mvn test
+DB_URL=jdbc:postgresql://localhost:5432/savoirplus DB_USER=postgres DB_PASSWORD=postgres mvn spring-boot:run
+```
