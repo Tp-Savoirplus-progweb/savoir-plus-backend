@@ -51,6 +51,17 @@ Réponse d'un commentaire : `{ "id": 1, "lessonId": 1, "userId": 10, "body": "..
 
 - `401` sans `X-User-Id`, `400` si `lessonId` ou `X-User-Id` est invalide.
 
+## Reprise de lecture (M6)
+
+| Méthode | Service direct (`:8083`) | Via passerelle (`:8080`) | Accès | Effet |
+|---|---|---|---|---|
+| GET | `/learning/lessons/{lessonId}/progress` | `/api/learning/lessons/{lessonId}/progress` | Protégé | Renvoie la dernière position enregistrée (`lastPositionSeconds: 0` si jamais visionnée) |
+| PUT | `/learning/lessons/{lessonId}/progress` | `/api/learning/lessons/{lessonId}/progress` | Protégé | Enregistre/met à jour la position → `200` |
+
+Corps du `PUT` : `{ "chapterId": 3, "lastPositionSeconds": 125 }`.
+Réponse : `{ "lessonId": 1, "chapterId": 3, "lastPositionSeconds": 125, "completed": false, "lastViewedAt": "..." }` (`chapterId` et `lastViewedAt` à `null` si aucune progression).
+- `watched_seconds` et `is_completed` restent gérés par M9 (historique et progression par chapitre).
+
 ## Lancer et tester
 
 ```bash
