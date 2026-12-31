@@ -30,16 +30,16 @@ dans le cadre du **TP de Programmation Web (niveau 4)** par un groupe de 10 étu
 | `auth-service` | 8081 | Inscription, connexion, profil, gestion des élèves | Fonctionne |
 | `catalog-service` | 8082 | Pays, classes, matières, leçons, vidéos, recherche | Fonctionne |
 | `billing-service` | 8084 | Abonnements, paiement simulé, notifications | Fonctionne |
-| `learning-service` | 8083 | Suivi, j'aime, commentaires | Ne démarre pas encore (classe principale vide) |
+| `learning-service` | 8083 | Suivi, j'aime, commentaires | Fonctionne |
 | `discovery-server` | 8761 | Annuaire des services (Eureka) | Ne démarre pas encore (classe principale vide) |
 | `config-server` | 8888 | Réglages centralisés | Ne démarre pas encore (classe principale vide) |
 
-Les quatre services qui fonctionnent n'ont pas besoin des trois autres.
+Les cinq services qui fonctionnent n'ont pas besoin des deux autres.
 
 ## Le chemin d'une demande
 
 ```
-Site (port 3000)  →  Passerelle (8080)  →  Service (8081, 8082 ou 8084)  →  Base PostgreSQL (5432)
+Site (port 3000)  →  Passerelle (8080)  →  Service (8081 à 8084)  →  Base PostgreSQL (5432)
 ```
 
 La passerelle choisit le service d'après l'adresse :
@@ -50,10 +50,10 @@ La passerelle choisit le service d'après l'adresse :
 | `/api/catalog/search`, `/api/catalog/lessons/search` (recherche) | catalog-service | `/catalog/...` |
 | `/api/catalogue/...`, `/api/catalog/...` (le reste) | catalog-service | inchangée |
 | `/api/billing/...` | billing-service | inchangée |
-| `/api/learning/...` | learning-service | inchangée (service pas encore disponible) |
+| `/api/learning/...` | learning-service | inchangée |
 
 Une seule base, `savoirplus`, avec un espace (« schéma ») par service : `auth`, `catalogue`,
-`abonnement`.
+`abonnement`, `interactions`.
 
 Certains services s'appellent entre eux : à la publication d'une leçon, `catalog-service` prévient
 `billing-service`, qui demande à `auth-service` les élèves de la classe pour les notifier.
@@ -70,8 +70,8 @@ Toutes ont une valeur par défaut pour le développement.
 
 | Variable | Utilisée par | Rôle |
 |---|---|---|
-| `JWT_SECRET` | auth, catalog, billing | Secret qui signe les jetons (au moins 32 caractères). **Le même pour les trois.** |
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | auth, catalog, billing | Connexion à la base |
+| `JWT_SECRET` | auth, catalog, billing, learning | Secret qui signe les jetons (au moins 32 caractères). **Le même pour les quatre.** |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | auth, catalog, billing, learning | Connexion à la base |
 | `AUTH_SERVICE_URL` | passerelle, billing | Adresse d'auth-service (défaut `http://localhost:8081`) |
 | `CATALOG_SERVICE_URL` | passerelle | Adresse de catalog-service (défaut `http://localhost:8082`) |
 | `BILLING_SERVICE_URL` | passerelle, catalog | Adresse de billing-service (défaut `http://localhost:8084`) |
@@ -82,7 +82,8 @@ Toutes ont une valeur par défaut pour le développement.
 | `JWT_EXPIRATION_MINUTES` | auth | Durée d'un jeton (défaut 60) |
 | `EUREKA_ENABLED` | les services et la passerelle | `false` par défaut |
 
-⚠️ La valeur par défaut de `JWT_SECRET` d'`auth-service` est **différente** de celle des deux autres.
+⚠️ La valeur par défaut de `JWT_SECRET` d'`auth-service` et de `learning-service` est **différente** de
+celle de `catalog-service` et `billing-service`.
 En local, il faut donc toujours définir cette variable, sinon `catalog-service` et `billing-service`
 refusent les jetons de connexion.
 
@@ -120,6 +121,10 @@ cd billing-service && ./mvnw spring-boot:run
 ```
 
 ```bash
+cd learning-service && ./mvnw spring-boot:run
+```
+
+```bash
 cd api-gateway && ./mvnw spring-boot:run
 ```
 
@@ -130,7 +135,7 @@ L'API répond alors sur http://localhost:8080.
 Le port **5432 doit être libre** : arrêter d'abord tout autre PostgreSQL qui l'utilise.
 
 ```bash
-docker compose up --build -d auth-service catalog-service billing-service
+docker compose up --build -d auth-service catalog-service billing-service learning-service
 docker compose up --build -d --no-deps api-gateway
 ```
 
@@ -148,7 +153,7 @@ services (ce sont eux qui créent les tables).
 Avec la base de Docker Compose, depuis le dossier du dépôt :
 
 ```bash
-for fichier in 01_catalogue 02_auth 04_abonnement; do
+for fichier in 01_catalogue 02_auth 03_interactions 04_abonnement; do
   docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U postgres -d savoirplus < db/seed/$fichier.sql
 done
 ```
@@ -160,8 +165,8 @@ suivi du nom de chaque fichier, dans le même ordre.
   pas fournies.
 - `02_auth.sql` : les comptes de test.
 - `04_abonnement.sql` : les formules d'abonnement.
-- `03_interactions.sql` : **ne pas le charger pour le moment**, ses tables seront créées par
-  `learning-service`.
+- `03_interactions.sql` : progression, j'aime et commentaires de démonstration. Ses tables sont créées
+  au démarrage de `learning-service`.
 
 ## Principales adresses de l'API
 
@@ -231,7 +236,7 @@ réservées à l'administrateur.
 
 ## Tests
 
-Dans le dossier d'un des quatre services qui fonctionnent :
+Dans le dossier d'un des cinq services qui fonctionnent :
 
 ```bash
 ./mvnw test
