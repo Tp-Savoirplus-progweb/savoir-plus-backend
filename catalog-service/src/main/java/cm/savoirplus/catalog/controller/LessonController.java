@@ -5,6 +5,8 @@ import cm.savoirplus.catalog.service.LessonService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,19 +27,15 @@ public class LessonController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Boolean isPremium,
             @RequestParam(required = false) String q,
-            @RequestParam(defaultValue = "false") boolean admin,
-            @RequestHeader(value = "X-User-Role", required = false) String userRole) {
-        boolean isAdmin = admin || "admin".equalsIgnoreCase(userRole);
-        return lessonService.listLessons(chapterId, classId, subjectId, status, isPremium, q, isAdmin);
+            @RequestParam(defaultValue = "false") boolean admin) {
+        return lessonService.listLessons(chapterId, classId, subjectId, status, isPremium, q, showDrafts(admin));
     }
 
     @GetMapping("/{id}")
     public LessonResponse getLesson(
             @PathVariable Integer id,
-            @RequestParam(defaultValue = "false") boolean admin,
-            @RequestHeader(value = "X-User-Role", required = false) String userRole) {
-        boolean isAdmin = admin || "admin".equalsIgnoreCase(userRole);
-        return lessonService.getLesson(id, isAdmin);
+            @RequestParam(defaultValue = "false") boolean admin) {
+        return lessonService.getLesson(id, showDrafts(admin));
     }
 
     @PostMapping
@@ -67,6 +65,13 @@ public class LessonController {
     @PostMapping("/{id}/views")
     public ViewCountResponse incrementViews(@PathVariable Integer id) {
         return lessonService.incrementViews(id);
+    }
+
+    /** Les brouillons : seulement si on les demande ET si le jeton vérifié est celui d'un admin. */
+    private boolean showDrafts(boolean requested) {
+        Authentication user = SecurityContextHolder.getContext().getAuthentication();
+        return requested && user != null && user.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
     }
 }
 

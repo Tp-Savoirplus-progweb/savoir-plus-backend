@@ -2,6 +2,7 @@ package cm.savoirplus.catalog.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -24,7 +25,14 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/catalogue/admin/**").hasRole("ADMIN")
-                .anyRequest().permitAll()) // les autres routes restent ouvertes
+                // Le compteur de vues est ouvert à tous : cette règle doit rester avant celles de l'admin.
+                .requestMatchers(HttpMethod.POST, "/api/catalog/lessons/*/views").permitAll()
+                // Toute modification du catalogue est réservée à l'admin.
+                .requestMatchers(HttpMethod.POST, "/api/catalog/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/catalog/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/catalog/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/catalog/**").hasRole("ADMIN")
+                .anyRequest().permitAll()) // la lecture reste ouverte
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
