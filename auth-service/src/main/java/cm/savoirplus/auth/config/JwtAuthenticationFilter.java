@@ -11,7 +11,6 @@ import io.jsonwebtoken.Claims;
 import java.io.IOException;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -55,7 +54,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         int userId = Integer.parseInt(subject);
                         AppUser user = users.findById(userId).orElse(null);
                         if (user != null && Boolean.TRUE.equals(user.getIsActive())) {
-                            Authentication auth = new UsernamePasswordAuthenticationToken(
+                            UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                                     user,
                                     null,
                                     List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().toUpperCase())));
