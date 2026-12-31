@@ -1,6 +1,8 @@
 package cm.savoirplus.auth.repository;
 
 import cm.savoirplus.auth.entity.AppUser;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,6 +15,13 @@ public interface AppUserRepository extends JpaRepository<AppUser, Integer> {
     Optional<AppUser> findByEmail(String email);
 
     boolean existsByRole(String role);
+
+    // Statistiques : Spring écrit la requête à partir du nom de la méthode.
+    long countByRole(String role);
+
+    long countByRoleAndCreatedAtGreaterThanEqual(String role, OffsetDateTime debut);
+
+    List<AppUser> findTop4ByRoleOrderByCreatedAtDescIdDesc(String role);
 
     /**
      * Élèves filtrés. search vide = pas de recherche (jamais null, à cause de LOWER).
