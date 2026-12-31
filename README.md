@@ -1,71 +1,80 @@
 # savoir-plus-backend
-API Spring Boot (microservices) de Savoir+, plateforme de streaming éducatif (TP Programmation Web 
-# savoir-plus-backend
+API Spring Boot (microservices) de Savoir+, plateforme de streaming éducatif.
 
-API Spring Boot (microservices) de **Savoir+**, plateforme de streaming éducatif — TP Programmation Web4GI.
+## Architecture
 
-## Objectif
+- Java 21
+- Spring Boot 4.0.0
+- Spring Cloud 2025.1.5
+- Maven
+- PostgreSQL et Flyway
+- Eureka, Config Server et API Gateway
 
-Exposer le backend de l'application Savoir+ sous forme de microservices Spring Boot :
-discovery, config, passerelle et services métiers.
+## Services
 
-## Les 7 microservices
+| Service | Port |
+|---|---:|
+| discovery-server | 8761 |
+| config-server | 8888 |
+| api-gateway | 8080 |
+| auth-service | 8081 |
+| catalog-service | 8082 |
+| learning-service | 8083 |
+| billing-service | 8084 |
 
-| Service | Port | Rôle |
-|---|---|---|
-| `discovery-server` | 8761 | Eureka Server — registre de découverte |
-| `config-server` | 8888 | Config Server Spring Cloud — configuration centralisée |
-| `api-gateway` | 8080 | Spring Cloud Gateway MVC — passerelle unique (routes `/api/*`) |
-| `auth-service` | 8081 | Authentification (JWT) |
-| `catalog-service` | 8082 | Catalogue (pays, systèmes, années, matières) |
-| `learning-service` | 8083 | Parcours d'apprentissage et leçons |
-| `billing-service` | 8084 | Facturation et abonnements |
+## Prérequis
 
-## Stack
+- Java 21
+- Maven 3.9+
+- PostgreSQL 16 ou Docker
 
-- **Spring Boot** 4.0.0
-- **Java** 21
-- **Spring Cloud** 2025.1.5
-- **Maven** 3.10.2 (via le wrapper `./mvnw`)
-- **PostgreSQL** pour les services métiers (Flyway)
+## Variables principales
 
-## Arborescence
+- `DB_URL` : URL JDBC PostgreSQL
+- `DB_USER` : utilisateur PostgreSQL
+- `DB_PASSWORD` : mot de passe PostgreSQL
+- `JWT_SECRET` : secret HS256 partagé entre Auth et Billing
+- `EUREKA_ENABLED` : active Eureka (`true` ou `false`)
+- `EUREKA_URL` : adresse Eureka
+- `CORS_ALLOWED_ORIGINS` : origines frontend autorisées
 
-```
-.
-├── auth-service/         ← Authentification
-├── catalog-service/      ← Catalogue
-├── learning-service/    ← Apprentissage
-├── billing-service/      ← Facturation
-├── api-gateway/          ← Passerelle
-├── config-server/        ← Configuration
-├── discovery-server/     ← Registre de découverte (Eureka)
-├── Dockerfile            ← À venir
-├── docker-compose.yml    ← À venir
-└── CONTRIBUTING.md       ← Règles de travail de l'équipe
-```
-
-## Démarrage
-
-Chaque service peut démarrer indépendamment :
+## Démarrage Docker
 
 ```bash
-cd <service-name>
-./mvnw spring-boot:run
+docker compose up --build
 ```
 
-Le wrapper `./mvnw` télécharge automatiquement Maven 3.10.2 — pas besoin d'installer Maven manuellement.
+## Démarrage local
 
-L'ordre de démarrage recommandé : `discovery-server` → `config-server` → `api-gateway` → business services.
+Démarrer PostgreSQL avec une base `savoirplus`, puis :
 
-## Conventions et Git
+```bash
+cd billing-service
+mvn spring-boot:run
+```
 
-Voir `CONTRIBUTING.md`.
-- `main` : version finale — aucune écriture directe (PR obligatoire)
-- `dev` : travail commun, fusion via PR
-- branche par fonctionnalité : `type/nom-fonctionnalite` (ex. `feat/...`, `chore/...`)
+Le Billing Service peut démarrer sans Eureka avec `EUREKA_ENABLED=false`.
 
-## État
+## API Abonnement
 
-L'initialisation des scaffolds et du wrapper a été poussée sur `chore/environnement`.
-La phase de développement est en cours.
+- `GET /api/billing/plans`
+- `POST /api/billing/subscriptions`
+- `GET /api/billing/subscriptions/me/current`
+- `POST /api/billing/subscriptions/{id}/cancel`
+- `POST /api/billing/payments/simulate`
+- `GET /api/billing/payments/me`
+- `GET /api/billing/admin/statistics`
+
+Les paiements sont exclusivement simulés. Aucun transfert réel n’est effectué.
+
+## Sécurité JWT
+
+Les endpoints protégés attendent `Authorization: Bearer <jwt>`.
+Le JWT doit contenir `sub` ou `userId` et `role` (`eleve` ou `admin`).
+
+## Tests
+
+```bash
+cd billing-service
+mvn test
+```

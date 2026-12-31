@@ -1,0 +1,57 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            # StripPrefix=1 enlève « /api » avant de transmettre.
+            # RemoveRequestHeader=Origin : le CORS est géré ici seulement (voir CorsConfig).
+            - id: auth-service
+              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/auth/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: catalog-service
+              uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/catalogue/**
+              filters:
+                - RemoveRequestHeader=Origin
+            - id: catalog-search
+              uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/catalog/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: learning-service
+              uri: ${LEARNING_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/learning/**
+              filters:
+                - RemoveRequestHeader=Origin
+            - id: billing-service
+              uri: ${BILLING_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/billing/**
+              filters:
+                - RemoveRequestHeader=Origin
+
+eureka:
+  client:
+    enabled: ${EUREKA_ENABLED:false}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

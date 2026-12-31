@@ -20,6 +20,7 @@ public class Subject {
 
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "color_hex", nullable = false, length = 7, columnDefinition = "char(7)")
+    @JdbcTypeCode(SqlTypes.CHAR)
     private String colorHex = "#FF4D2E";
 
     public Integer getId() {
