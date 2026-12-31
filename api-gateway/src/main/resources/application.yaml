@@ -4,55 +4,55 @@ server:
 spring:
   application:
     name: api-gateway
-  messages:
-    encoding: UTF-8
   cloud:
     gateway:
       server:
         webmvc:
           routes:
+            # StripPrefix=1 enlève « /api » avant de transmettre.
+            # RemoveRequestHeader=Origin : le CORS est géré ici seulement (voir CorsConfig).
             - id: auth-service
-              uri: lb://auth-service
+              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
               predicates:
                 - Path=/api/auth/**
               filters:
                 - StripPrefix=1
-            - id: catalog-service
-              uri: lb://catalog-service
+                - RemoveRequestHeader=Origin
+            # La recherche doit rester avant catalog-service : la première route qui convient gagne.
+            - id: catalog-search
+              uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
               predicates:
-                - Path=/api/catalog/**
+                - Path=/api/catalog/search,/api/catalog/lessons/search
               filters:
                 - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: catalog-service
+              uri: ${CATALOG_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/catalog/**,/api/catalogue/**
+              filters:
+                - RemoveRequestHeader=Origin
             - id: learning-service
-              uri: lb://learning-service
+              uri: ${LEARNING_SERVICE_URL:http://localhost:8083}
               predicates:
                 - Path=/api/learning/**
               filters:
-                - StripPrefix=1
+                - RemoveRequestHeader=Origin
             - id: billing-service
-              uri: lb://billing-service
+              uri: ${BILLING_SERVICE_URL:http://localhost:8084}
               predicates:
                 - Path=/api/billing/**
               filters:
-                - StripPrefix=1
+                - RemoveRequestHeader=Origin
 
 eureka:
   client:
+    enabled: ${EUREKA_ENABLED:false}
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
-    registry-fetch-interval-seconds: 10
-  instance:
-    prefer-ip-address: true
-
-logging:
-  level:
-    cm.savoirplus.gateway: DEBUG
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
-  endpoint:
-    health:
-      show-details: when_authorized
