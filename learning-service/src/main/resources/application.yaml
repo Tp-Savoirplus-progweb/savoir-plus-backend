@@ -32,3 +32,7 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-please-minimum-256-bits-secret-key}

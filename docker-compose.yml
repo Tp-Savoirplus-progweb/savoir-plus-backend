@@ -69,6 +69,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/savoirplus
       DB_USER: postgres
       DB_PASSWORD: postgres
+      JWT_SECRET: secret-local-dev-a-changer-en-au-moins-32-caracteres
     ports:
       - "8083:8083"
     depends_on:
