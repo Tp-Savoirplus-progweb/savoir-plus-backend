@@ -18,8 +18,8 @@ public class Subject {
     @Column(name = "name_en", length = 80)
     private String nameEn;
 
-    @Column(name = "color_hex", nullable = false, length = 7, columnDefinition = "char(7)")
     @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "color_hex", nullable = false, length = 7, columnDefinition = "char(7)")
     private String colorHex = "#FF4D2E";
 
     public Integer getId() {

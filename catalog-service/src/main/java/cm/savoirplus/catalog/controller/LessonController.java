@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/catalogue/lecons")
+@RequestMapping("/api/catalog/lessons")
 public class LessonController {
 
     private final LessonService lessonService;
@@ -19,16 +19,16 @@ public class LessonController {
 
     @GetMapping
     public List<LessonResponse> listLessons(
-            @RequestParam(required = false) Integer chapitreId,
-            @RequestParam(required = false) Integer classeId,
-            @RequestParam(required = false) Integer matiereId,
-            @RequestParam(required = false) String statut,
+            @RequestParam(required = false) Integer chapterId,
+            @RequestParam(required = false) Integer classId,
+            @RequestParam(required = false) Integer subjectId,
+            @RequestParam(required = false) String status,
             @RequestParam(required = false) Boolean isPremium,
             @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "false") boolean admin,
             @RequestHeader(value = "X-User-Role", required = false) String userRole) {
         boolean isAdmin = admin || "admin".equalsIgnoreCase(userRole);
-        return lessonService.listLessons(chapitreId, classeId, matiereId, statut, isPremium, q, isAdmin);
+        return lessonService.listLessons(chapterId, classId, subjectId, status, isPremium, q, isAdmin);
     }
 
     @GetMapping("/{id}")
@@ -51,7 +51,7 @@ public class LessonController {
         return lessonService.updateLesson(id, req);
     }
 
-    @PatchMapping("/{id}/statut")
+    @PatchMapping("/{id}/status")
     public LessonResponse updateStatus(
             @PathVariable Integer id,
             @Valid @RequestBody LessonStatusRequest req) {
@@ -64,7 +64,7 @@ public class LessonController {
         lessonService.deleteLesson(id);
     }
 
-    @PostMapping("/{id}/vues")
+    @PostMapping("/{id}/views")
     public ViewCountResponse incrementViews(@PathVariable Integer id) {
         return lessonService.incrementViews(id);
     }

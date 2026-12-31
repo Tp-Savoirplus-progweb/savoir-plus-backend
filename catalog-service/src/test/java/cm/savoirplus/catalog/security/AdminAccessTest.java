@@ -86,8 +86,8 @@ class AdminAccessTest {
 
     @Test
     void existingRoutesStayOpen() throws Exception {
-        mvc.perform(get("/api/catalogue/lecons")).andExpect(status().isOk());
-        mvc.perform(post("/api/catalogue/lecons/1/vues")).andExpect(status().isOk());
+        mvc.perform(get("/api/catalog/lessons")).andExpect(status().isOk());
+        mvc.perform(post("/api/catalog/lessons/1/views")).andExpect(status().isOk());
     }
 
     @Test
@@ -99,7 +99,7 @@ class AdminAccessTest {
                         .header("Access-Control-Request-Headers", "Authorization"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
-        mvc.perform(get("/api/catalogue/lecons").header("Origin", "http://localhost:3000"))
+        mvc.perform(get("/api/catalog/lessons").header("Origin", "http://localhost:3000"))
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"));
     }
 }

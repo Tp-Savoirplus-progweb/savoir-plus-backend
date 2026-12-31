@@ -14,8 +14,8 @@ public class Country {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "code", nullable = false, unique = true, length = 2, columnDefinition = "char(2)")
     @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "code", nullable = false, unique = true, length = 2, columnDefinition = "char(2)")
     private String code;
 
     @Column(name = "name", nullable = false, length = 80)
