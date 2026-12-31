@@ -16,6 +16,10 @@ spring:
       hibernate:
         default_schema: interactions
 
+app:
+  jwt:
+    secret: test-secret-for-learning-service-at-least-32-chars
+
 eureka:
   client:
     enabled: false

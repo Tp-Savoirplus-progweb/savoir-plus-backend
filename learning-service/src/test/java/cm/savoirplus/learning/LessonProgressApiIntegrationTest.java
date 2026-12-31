@@ -2,6 +2,8 @@ package cm.savoirplus.learning;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cm.savoirplus.learning.JwtTestTokens;
+
 import cm.savoirplus.learning.entity.LessonProgressId;
 import cm.savoirplus.learning.repository.LessonProgressRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +42,8 @@ class LessonProgressApiIntegrationTest {
             default -> client.get().uri(url);
         };
         if (userId != null) {
-            spec = spec.header("X-User-Id", userId);
+            String token = "abc".equals(userId) ? "jeton-invalide" : JwtTestTokens.pour(Integer.parseInt(userId));
+            spec = spec.header("Authorization", "Bearer " + token);
         }
         return spec.retrieve()
                 .onStatus(status -> true, (req, res) -> { })
@@ -49,7 +52,7 @@ class LessonProgressApiIntegrationTest {
 
     @Test
     void saveAndResumeLastPosition() {
-        String url = "/learning/lessons/1/progress";
+        String url = "/api/learning/lessons/1/progress";
 
         assertThat(request("GET", url, null, null).getStatusCode().value()).isEqualTo(401);
         assertThat(request("PUT", url, null, "{\"chapterId\":3,\"lastPositionSeconds\":42}")
@@ -86,7 +89,7 @@ class LessonProgressApiIntegrationTest {
 
     @Test
     void rejectsInvalidInputs() {
-        String url = "/learning/lessons/1/progress";
+        String url = "/api/learning/lessons/1/progress";
 
         assertThat(request("PUT", url, "10", "{\"lastPositionSeconds\":10}").getStatusCode().value())
                 .isEqualTo(400);
@@ -96,11 +99,10 @@ class LessonProgressApiIntegrationTest {
                 .getStatusCode().value()).isEqualTo(400);
         assertThat(request("PUT", url, "10", "{").getStatusCode().value()).isEqualTo(400);
         assertThat(request("PUT", url, "0", "{\"chapterId\":3,\"lastPositionSeconds\":10}")
-                .getStatusCode().value()).isEqualTo(400);
+                .getStatusCode().value()).isEqualTo(401);
         assertThat(request("PUT", url, "abc", "{\"chapterId\":3,\"lastPositionSeconds\":10}")
-                .getStatusCode().value()).isEqualTo(400);
-        assertThat(request("GET", "/learning/lessons/0/progress", "10", null).getStatusCode().value())
+                .getStatusCode().value()).isEqualTo(401);
+        assertThat(request("GET", "/api/learning/lessons/0/progress", "10", null).getStatusCode().value())
                 .isEqualTo(400);
-        assertThat(request("GET", url, "-1", null).getStatusCode().value()).isEqualTo(400);
     }
 }

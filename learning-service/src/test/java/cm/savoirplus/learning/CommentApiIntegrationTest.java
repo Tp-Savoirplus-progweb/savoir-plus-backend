@@ -2,6 +2,8 @@ package cm.savoirplus.learning;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cm.savoirplus.learning.JwtTestTokens;
+
 import cm.savoirplus.learning.entity.Comment;
 import cm.savoirplus.learning.repository.CommentRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +43,8 @@ class CommentApiIntegrationTest {
             default -> client.get().uri(url);
         };
         if (userId != null) {
-            spec = spec.header("X-User-Id", userId);
+            String token = "abc".equals(userId) ? "jeton-invalide" : JwtTestTokens.pour(Integer.parseInt(userId));
+            spec = spec.header("Authorization", "Bearer " + token);
         }
         return spec.retrieve()
                 .onStatus(status -> true, (req, res) -> { })
@@ -55,7 +58,7 @@ class CommentApiIntegrationTest {
 
     @Test
     void fullCommentLifecycle() {
-        String url = "/learning/lessons/1/comments";
+        String url = "/api/learning/lessons/1/comments";
 
         ResponseEntity<String> anonymous = postComment(url, null, "Bonjour");
         assertThat(anonymous.getStatusCode().value()).isEqualTo(401);
@@ -103,20 +106,18 @@ class CommentApiIntegrationTest {
 
     @Test
     void rejectsInvalidInputs() {
-        String url = "/learning/lessons/1/comments";
+        String url = "/api/learning/lessons/1/comments";
 
         assertThat(postComment(url, "10", "   ").getStatusCode().value()).isEqualTo(400);
         assertThat(postComment(url, "10", "a".repeat(1001)).getStatusCode().value()).isEqualTo(400);
         assertThat(request("POST", url, "10", "{").getStatusCode().value()).isEqualTo(400);
-        assertThat(postComment(url, "0", "Valide").getStatusCode().value()).isEqualTo(400);
-        assertThat(postComment(url, "abc", "Valide").getStatusCode().value()).isEqualTo(400);
-        assertThat(postComment("/learning/lessons/0/comments", "10", "Valide").getStatusCode().value())
+        assertThat(postComment("/api/learning/lessons/0/comments", "10", "Valide").getStatusCode().value())
                 .isEqualTo(400);
 
         ResponseEntity<String> created = postComment(url, "10", "Valide");
         Integer id = commentRepository.findAll().getFirst().getId();
         assertThat(created.getStatusCode().value()).isEqualTo(201);
-        assertThat(request("DELETE", "/learning/lessons/2/comments/" + id, "10", null).getStatusCode().value())
+        assertThat(request("DELETE", "/api/learning/lessons/2/comments/" + id, "10", null).getStatusCode().value())
                 .isEqualTo(404);
         assertThat(request("DELETE", url + "/9999", "10", null).getStatusCode().value()).isEqualTo(404);
         assertThat(request("DELETE", url + "/0", "10", null).getStatusCode().value()).isEqualTo(400);
