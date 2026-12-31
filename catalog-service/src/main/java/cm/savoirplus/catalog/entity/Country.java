@@ -16,7 +16,6 @@ public class Country {
 
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "code", nullable = false, unique = true, length = 2, columnDefinition = "char(2)")
-    @JdbcTypeCode(SqlTypes.CHAR)
     private String code;
 
     @Column(name = "name", nullable = false, length = 80)
