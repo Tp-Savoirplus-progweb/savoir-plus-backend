@@ -23,6 +23,7 @@ spring:
 
 eureka:
   client:
+    enabled: ${EUREKA_ENABLED:false}
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 
@@ -31,3 +32,13 @@ management:
     web:
       exposure:
         include: health,info
+
+app:
+  jwt:
+    # Changé en production via JWT_SECRET (min 256 bits)
+    secret: ${JWT_SECRET:change-me-in-production-please-minimum-256-bits-secret-key}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  admin:
+    # Compte du démarrage si absent
+    email: ${ADMIN_EMAIL:admin@savoirplus.test}
+    password: ${ADMIN_PASSWORD:Admin2026!}
