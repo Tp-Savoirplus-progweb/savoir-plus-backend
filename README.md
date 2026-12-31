@@ -42,13 +42,13 @@ Les quatre services qui fonctionnent n'ont pas besoin des trois autres.
 Site (port 3000)  →  Passerelle (8080)  →  Service (8081, 8082 ou 8084)  →  Base PostgreSQL (5432)
 ```
 
-La passerelle choisit le service d'après le début de l'adresse :
+La passerelle choisit le service d'après l'adresse :
 
 | Adresse demandée | Service | Adresse reçue par le service |
 |---|---|---|
 | `/api/auth/...` | auth-service | `/auth/...` |
-| `/api/catalogue/...` | catalog-service | inchangée |
-| `/api/catalog/...` (recherche) | catalog-service | `/catalog/...` |
+| `/api/catalog/search`, `/api/catalog/lessons/search` (recherche) | catalog-service | `/catalog/...` |
+| `/api/catalogue/...`, `/api/catalog/...` (le reste) | catalog-service | inchangée |
 | `/api/billing/...` | billing-service | inchangée |
 | `/api/learning/...` | learning-service | inchangée (service pas encore disponible) |
 
@@ -75,11 +75,12 @@ Toutes ont une valeur par défaut pour le développement.
 | `AUTH_SERVICE_URL` | passerelle, billing | Adresse d'auth-service (défaut `http://localhost:8081`) |
 | `CATALOG_SERVICE_URL` | passerelle | Adresse de catalog-service (défaut `http://localhost:8082`) |
 | `BILLING_SERVICE_URL` | passerelle, catalog | Adresse de billing-service (défaut `http://localhost:8084`) |
+| `LEARNING_SERVICE_URL` | passerelle | Adresse de learning-service (défaut `http://localhost:8083`) |
 | `STORAGE_ROOT_DIR` | catalog | Dossier des vidéos et images (défaut `./uploads`) |
 | `CORS_ALLOWED_ORIGINS` | passerelle, catalog | Sites autorisés (défaut `http://localhost:3000`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | auth | Compte admin créé au démarrage s'il n'y en a aucun |
 | `JWT_EXPIRATION_MINUTES` | auth | Durée d'un jeton (défaut 60) |
-| `EUREKA_ENABLED` | les quatre services | `false` par défaut |
+| `EUREKA_ENABLED` | les services et la passerelle | `false` par défaut |
 
 ⚠️ La valeur par défaut de `JWT_SECRET` d'`auth-service` est **différente** de celle des deux autres.
 En local, il faut donc toujours définir cette variable, sinon `catalog-service` et `billing-service`
@@ -180,6 +181,10 @@ Toutes passent par la passerelle (`http://localhost:8080`). Une adresse protég�
 | `GET /api/auth/admin/statistics` | Chiffres sur les élèves | admin |
 
 ### Catalogue (catalog-service)
+
+Seule la recherche répond aujourd'hui en `/api/catalog/...`. La passerelle transmet aussi les autres
+adresses `/api/catalog/...` sans les changer, mais sur `dev` aucune n'existe encore dans
+catalog-service : utiliser `/api/catalogue/...`.
 
 | Adresse | Rôle | Accès |
 |---|---|---|
