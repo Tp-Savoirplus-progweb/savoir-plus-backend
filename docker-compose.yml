@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: savoirplus
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d savoirplus"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  discovery-server:
+    build: ./discovery-server
+    ports:
+      - "8761:8761"
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      EUREKA_ENABLED: "false"
+      AUTH_SERVICE_URL: http://auth-service:8081
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+      LEARNING_SERVICE_URL: http://learning-service:8083
+      BILLING_SERVICE_URL: http://billing-service:8084
+    ports:
+      - "8080:8080"
+    depends_on:
+      - discovery-server
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/savoirplus
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: secret-local-dev-a-changer-en-au-moins-32-caracteres
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  catalog-service:
+    build: ./catalog-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/savoirplus
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      STORAGE_ROOT_DIR: /app/uploads
+      JWT_SECRET: secret-local-dev-a-changer-en-au-moins-32-caracteres
+      BILLING_SERVICE_URL: http://billing-service:8084
+    volumes:
+      - catalog_uploads:/app/uploads
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  learning-service:
+    build: ./learning-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/savoirplus
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  billing-service:
+    build: ./billing-service
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/savoirplus
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: secret-local-dev-a-changer-en-au-moins-32-caracteres
+      AUTH_SERVICE_URL: http://auth-service:8081
+    ports:
+      - "8084:8084"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  config-server:
+    build: ./config-server
+    environment:
+      EUREKA_ENABLED: "false"
+    ports:
+      - "8888:8888"
+
+volumes:
+  postgres_data:
+  catalog_uploads:

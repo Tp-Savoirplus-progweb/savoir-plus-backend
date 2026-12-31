@@ -7,12 +7,14 @@ import cm.savoirplus.catalog.entity.SchoolClass;
 import cm.savoirplus.catalog.entity.Subject;
 import cm.savoirplus.catalog.exception.BadRequestException;
 import cm.savoirplus.catalog.exception.ResourceNotFoundException;
+import cm.savoirplus.catalog.notification.LessonPublished;
 import cm.savoirplus.catalog.repository.LessonRepository;
 import cm.savoirplus.catalog.repository.SchoolClassRepository;
 import cm.savoirplus.catalog.repository.SubjectRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,16 +26,19 @@ public class LessonService {
     private final TaxonomyService taxonomyService;
     private final SchoolClassRepository classRepository;
     private final SubjectRepository subjectRepository;
+    private final ApplicationEventPublisher events;
 
     public LessonService(
             LessonRepository lessonRepository,
             TaxonomyService taxonomyService,
             SchoolClassRepository classRepository,
-            SubjectRepository subjectRepository) {
+            SubjectRepository subjectRepository,
+            ApplicationEventPublisher events) {
         this.lessonRepository = lessonRepository;
         this.taxonomyService = taxonomyService;
         this.classRepository = classRepository;
         this.subjectRepository = subjectRepository;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -98,7 +103,9 @@ public class LessonService {
             lesson.setPublishedAt(OffsetDateTime.now());
         }
 
-        return toResponse(lessonRepository.save(lesson));
+        Lesson saved = lessonRepository.save(lesson);
+        announceIfNewlyPublished(saved, null);
+        return toResponse(saved);
     }
 
     public LessonResponse updateLesson(Integer id, LessonRequest req) {
@@ -119,15 +126,21 @@ public class LessonService {
         if (req.isPremium() != null) lesson.setIsPremium(req.isPremium());
         if (req.position() != null) lesson.setPosition(req.position());
 
+        String previousStatus = lesson.getStatus();
         applyStatus(lesson, status);
-        return toResponse(lessonRepository.save(lesson));
+        Lesson saved = lessonRepository.save(lesson);
+        announceIfNewlyPublished(saved, previousStatus);
+        return toResponse(saved);
     }
 
     public LessonResponse updateLessonStatus(Integer id, String status) {
         Lesson lesson = findLesson(id);
         validatePublishRequirements(status, lesson.getVideoPath());
+        String previousStatus = lesson.getStatus();
         applyStatus(lesson, status);
-        return toResponse(lessonRepository.save(lesson));
+        Lesson saved = lessonRepository.save(lesson);
+        announceIfNewlyPublished(saved, previousStatus);
+        return toResponse(saved);
     }
 
     public void deleteLesson(Integer id) {
@@ -142,6 +155,13 @@ public class LessonService {
         }
         Lesson lesson = findLesson(id);
         return new ViewCountResponse(lesson.getId(), lesson.getViewCount());
+    }
+
+    /** Annonce la leçon seulement quand elle PASSE à « publiee ». */
+    private void announceIfNewlyPublished(Lesson lesson, String previousStatus) {
+        if ("publiee".equals(lesson.getStatus()) && !"publiee".equals(previousStatus)) {
+            events.publishEvent(new LessonPublished(lesson.getId(), lesson.getChapter().getClassId()));
+        }
     }
 
     private void validatePublishRequirements(String status, String videoPath) {
